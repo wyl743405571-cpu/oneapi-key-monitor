@@ -157,6 +157,27 @@ That's the honest deal: this repo is the part that fixes the outage, given away 
 
 ---
 
+## The other silent failure: paid top-ups that never land
+
+This monitor covers a dry pool and dead keys. It does not cover the failure that costs a reseller the most: **the customer paid, and the credits never arrived.**
+
+That failure is rarely inside your gateway. It is almost always the payment provider's async callback (`notify_url`): the order stays `pending`, the provider's dashboard shows a paid order, and no quota was ever credited. The order that finds it is not "add quota" — it is:
+
+1. **Read the provider's push log first.** It tells you which segment broke: never sent, sent-and-failed, or sent-and-accepted-but-unprocessed.
+2. **Check the `notify_url` itself** — public reachability, no auth middleware, no 301/302 (a redirect drops the POST body), no WAF blocking POST, no CDN rewriting parameters.
+3. **Check the response body.** Most providers require a literal `success` or a specific JSON shape. Returning an HTML error page with HTTP 200 counts as failure, the provider keeps retrying, and one top-up becomes three.
+4. **Verify the signature against the raw body**, not a re-serialized version of it — parsed-and-rebuilt parameter strings are the single most common cause of 100% verification failures.
+5. **Check idempotency and amount validation** — a repeated notification must never credit twice.
+
+A Chinese-language write-up of this order, with per-provider response formats and a reconciliation script, is on Zhihu:
+**[支付回调不成功怎么处理？钱扣了订单没更新，按这 5 步查](https://zhuanlan.zhihu.com/p/2110498257680062407)**
+
+The same triage is packaged as a paid handbook — the exact commands, thresholds, per-provider contract tables, and a ready-to-run reconciliation script. ¥49 one-time, on **Alipay SkillPay** (search `支付 Webhook 七层排障`) or the **WorkBuddy open platform** (<https://open.workbuddy.cn/>).
+
+The triage itself is free to read and adapt. The paid part is the packaged checklist, not the knowledge.
+
+---
+
 ## Compatibility
 
 | Gateway | Status |
