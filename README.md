@@ -176,6 +176,11 @@ The same triage is packaged as a paid handbook — the exact commands, threshold
 
 The triage itself is free to read and adapt. The paid part is the packaged checklist, not the knowledge.
 
+Prefer to read it as a repo? The full triage, the per-provider response-contract
+tables, the framework-by-framework raw-body handling and a drop-detector script
+live in **[payment-callback-triage](https://github.com/wyl743405571-cpu/payment-callback-triage)**
+(MIT, English + 中文) — same failure mode, in more depth.
+
 ---
 
 ## Compatibility
